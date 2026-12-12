@@ -31,7 +31,7 @@ export default function Editor({ code, current, readOnly, error, follow, onEdit 
 
   useLayoutEffect(() => {
     const area = input.current!
-    if (follow) {
+    if (follow || document.activeElement !== area) {
       const row = lines.current!.children[(error || current || 1) - 1] as HTMLElement
       if (row && (row.offsetTop < area.scrollTop ||
         row.offsetTop + row.offsetHeight > area.scrollTop + area.clientHeight)) {

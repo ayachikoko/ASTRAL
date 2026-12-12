@@ -88,7 +88,7 @@ option { background: var(--panel); }
   border-block: 1px solid var(--line);
 }
 .editor textarea, .code-lines {
-  font: 16px/var(--height) var(--mono), "Microsoft YaHei";
+  font: 16px/var(--height) Consolas, "Liberation Mono", "Microsoft YaHei", monospace;
   position: absolute;
   inset: 0;
   padding: var(--pad) 0;
@@ -118,7 +118,7 @@ option { background: var(--panel); }
 .opcode { color: var(--pink); }
 .register { color: #C5B1FF; }
 .number { color: #F2CA93; }
-.comment { color: #A496B4; font-size: 14px; }
+.comment { color: #A496B4; }
 .current-line, .bad-line { background: #F4A6C815; box-shadow: inset 3px 0 var(--pink); }
 .current-line .gutter { color: var(--pink); }
 .current-line .gutter::before { content: '▶'; position: absolute; left: 13px; font-size: 10px; }
