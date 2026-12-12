@@ -29,4 +29,37 @@ SUB   R3, 1         ; 下溢
 STORE R3, [255]     ; 写入最后一个单元
 HALT`,
   },
+  {
+    name: '条件判断',
+    code: `; 等于 7 时 R1 取 1，否则取 0。试着修改第一条指令。
+MOV   R0, 7
+CMP   R0, 7         ; 相等时 ZF 为 1
+JZ    equal
+MOV   R1, 0
+JMP   done          ; 跳过相等分支
+equal: MOV R1, 1
+done:  HALT`,
+  },
+  {
+    name: '循环累加 1 至 10',
+    code: `; R0 保存总和，R1 从 1 递增到 11 时退出
+MOV   R0, 0
+MOV   R1, 1
+loop:
+ADD   R0, R1        ; 累加当前项
+ADD   R1, 1         ; 准备下一项
+CMP   R1, 11
+JNZ   loop          ; 不相等就回到 loop
+HALT`,
+  },
+  {
+    name: '溢出与标志',
+    code: `; 单步比较有符号溢出、无符号进位和借位
+MOV   R0, 0x7FFF
+INC   R0            ; 32767 + 1，观察 SF 和 OF
+MOV   R1, 0xFFFF
+INC   R1            ; 65535 + 1，观察 ZF 和 CF
+DEC   R1            ; 0 - 1 发生借位
+HALT`,
+  },
 ]

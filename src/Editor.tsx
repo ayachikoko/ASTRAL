@@ -10,11 +10,12 @@ interface EditorProps {
 }
 
 function coloredLine(line: string) {
-  return line.split(/(;.*|\b(?:mov|add|sub|load|store|halt|r[0-3])\b|-?(?:0x[\da-f]+|\d+))/gi)
+  return line.split(/(;.*|\b[a-z_]\w*\b|-?(?:0x[\da-f]+|\d+))/gi)
     .map((token, index) => {
       if (index % 2 === 0) return token
-      const kind = token.startsWith(';') ? 'comment' : /^r/i.test(token) ? 'register'
-        : /^-?\d/.test(token) ? 'number' : 'opcode'
+      const kind = token.startsWith(';') ? 'comment' : /^r[0-3]$/i.test(token) ? 'register'
+        : /^-?\d/.test(token) ? 'number'
+        : /^(mov|add|sub|load|store|halt|cmp|jmp|jz|jnz|inc|dec)$/i.test(token) ? 'opcode' : 'label'
       return <span key={index} className={kind}>{token}</span>
     })
 }

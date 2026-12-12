@@ -1,4 +1,6 @@
 const paths = {
+  flag: 'M5 21V4c5-4 9 4 15 0v10c-6 4-10-4-15 0',
+  speed: 'M3 18a10 10 0 1 1 18 0M12 15l5-6M6 11l1 1m5-7v2',
   code: 'm7 7-5 5 5 5m10-10 5 5-5 5M14 4l-4 16',
   cpu: 'M5 5h14v14H5z M9 9h6v6H9z M9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3',
   memory: 'M3 4h18v6H3zM3 14h18v6H3zM6 7h1m-1 10h1M10 7h1m-1 10h1',
