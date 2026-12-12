@@ -141,7 +141,7 @@ export default function App() {
                         return <td key={addr} data-address={addr}
                           title={`地址 ${addr}（0x${addr.toString(16).toUpperCase().padStart(2, '0')}）`}
                           className={state.address === addr ? 'accessed' : cpu.memory[addr] ? 'written' : ''}>
-                          {format(cpu.memory[addr], base)}
+                          <span>{format(cpu.memory[addr], base)}</span>
                         </td>
                       })}
                     </tr>

@@ -184,7 +184,7 @@ option { background: var(--panel); }
 .pager { gap: 4px; font: 14px var(--mono); }
 .pager span { min-width: 82px; text-align: center; }
 .pager button { height: 28px; width: 28px; padding: 0; border-radius: 7px; }
-.table-wrap { margin: 0 22px 21px; border-radius: 9px; border: 1px solid var(--line); overflow: auto; }
+.table-wrap { container-type: inline-size; margin: 0 22px 21px; border-radius: 9px; border: 1px solid var(--line); overflow: auto; }
 table { width: 100%; border-collapse: collapse; table-layout: fixed; font: 15px var(--mono); text-align: center; background: var(--surface); }
 th, td { height: 41px; padding: 0; border: 1px solid #40334D; border-width: 0 1px 1px 0; }
 tr > :last-child { border-right: 0; }
@@ -224,17 +224,16 @@ td:hover { background: #9D85D81A; }
   .table-wrap { margin-bottom: 17px; }
   th, td { height: 37px; }
 }
-@media (max-width: 1180px) {
+@media (max-width: 1260px) {
   .wrap { width: 95%; }
   main.wrap { gap: 15px; }
   .panel-head, .controls, .register-grid, .log, .meaning, .flags { padding-inline: 16px; }
   .flag-grid { gap: 7px; }
   .flag-grid > div { padding: 8px 6px; gap: 4px; }
   .flag-grid small { font-size: 11px; }
-  [data-base="二进制"] td { font-size: 11px; }
   .speed select { padding-inline: 28px; }
   .register-grid, .controls { gap: 8px; }
-  .controls button { padding-inline: 14px; }
+  .controls button { padding-inline: 9px; gap: 6px; }
   .table-wrap { margin-inline: 16px; }
   .register-grid strong { font-size: 22px; }
   table { font-size: 14px; }
@@ -286,8 +285,6 @@ td:hover { background: #9D85D81A; }
   .flag-grid small { grid-row: 2; grid-column: span 2; }
   [data-base="十六进制"] .register-grid strong { font-size: clamp(12px, 3.6vw, 17px); }
   [data-base="二进制"] .register-grid strong { font-size: clamp(10px, 3vw, 15px); }
-  [data-base="二进制"] td { white-space: pre-wrap; overflow-wrap: anywhere; font-size: clamp(10px, 1.8vw, 12px); }
-  [data-base="十六进制"] td { font-size: clamp(9px, 2.5vw, 12px); }
   .register-grid { padding: 0 10px 12px; gap: 5px; }
   .register-grid > div { font-size: 13px; padding-block: 7px; }
   .register-grid small { font-size: clamp(9px, 2.6vw, 12px); }
@@ -310,4 +307,12 @@ td:hover { background: #9D85D81A; }
   h1 { font-size: 18px; gap: 4px; letter-spacing: 2px; }
   .flag-grid > div { padding-inline: 4px; }
   .log { padding-inline: 9px; }
+}
+@container (max-width: 535px) {
+  [data-base="二进制"] td { font-size: 11px; }
+  [data-base="十六进制"] td { font-size: clamp(9px, 2.7cqw, 13px); }
+}
+@container (max-width: 495px) {
+  [data-base="二进制"] td { height: 60px; }
+  [data-base="二进制"] td span { display: inline-block; width: 4.1ch; white-space: pre-wrap; overflow-wrap: anywhere; }
 }
