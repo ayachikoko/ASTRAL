@@ -1,0 +1,10 @@
+body {
+  margin: 0;
+  background: #1B1625;
+  color: #FFF5F8;
+  font-family: "Microsoft YaHei", sans-serif;
+}
+
+main { width: min(92%, 1280px); margin: 32px auto; }
+h1 { display: flex; gap: 12px; align-items: center; font: 600 32px Georgia, serif; letter-spacing: 4px; }
+p { color: #F4A6C8; }
