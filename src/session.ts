@@ -1,14 +1,18 @@
-import { AssemblyError, createCpu, MEMORY_SIZE, parseProgram, step } from './cpu'
-import type { Cpu, Instruction } from './cpu'
+import { AssemblyError, createCpu, flagNames, jumpTaken, MEMORY_SIZE, parseProgram, step } from './cpu'
+import type { Cpu, Flags, Instruction } from './cpu'
 import { examples } from './examples'
 
 export const PAGE_SIZE = 32
 export const RUN_INTERVAL = 600
+export const RUN_LIMIT = 500
+export const LOG_LIMIT = 512
 
 interface Entry {
   tag: string
   message: string
   pc?: number
+  count?: number
+  flags?: Flags
   instruction?: string
 }
 
@@ -18,6 +22,8 @@ interface Session {
   program: Instruction[]
   error?: AssemblyError
   cpu: Cpu
+  runStart: number
+  changedFlags: (keyof Flags)[]
   status: '就绪' | '运行中' | '已暂停' | '已停止' | '出错'
   page: number
   address?: number
@@ -33,7 +39,7 @@ type Action =
 
 function prepare(code: string, example: number | null, message: string): Session {
   const session: Session = {
-    code, example, program: [], cpu: createCpu(), status: '就绪', page: 0,
+    code, example, program: [], cpu: createCpu(), status: '就绪', page: 0, runStart: 0, changedFlags: [],
     log: [{ tag: '系统', message }],
   }
   try {
@@ -56,7 +62,14 @@ function advance(state: Session): Session {
   const cpu = step(before, program)
   let { page, address, changed } = state
   let message = 'CPU 已停止'
-  if ('address' in inst) {
+  if ('target' in inst) {
+    const taken = jumpTaken(inst, before.flags)
+    const condition = inst.op === 'JMP' ? '' : `ZF=${before.flags.ZF}，`
+    message = condition + (taken ? `跳转至 ${inst.label}（PC ${inst.target}）`
+      : `未跳转，目标 ${inst.label}（PC ${inst.target}），继续至 PC ${cpu.pc}`)
+  } else if (inst.op === 'CMP') {
+    message = cpu.flags.ZF ? '两数相等' : '两数不等'
+  } else if ('address' in inst) {
     address = inst.address
     page = Math.floor(address / PAGE_SIZE)
     if (inst.op === 'LOAD') {
@@ -70,11 +83,18 @@ function advance(state: Session): Session {
     message = `R${changed} ← ${cpu.registers[changed]}`
   }
   if (cpu.halted && inst.op !== 'HALT') message += '，已到达程序末尾'
-  const entry = { tag: cpu.halted ? '停止' : '执行', pc: before.pc, instruction: inst.text, message }
+  const entry: Entry = {
+    tag: cpu.halted ? '停止' : '执行', count: cpu.executed, pc: before.pc, instruction: inst.text, message,
+    flags: cpu.flags !== before.flags ? cpu.flags : undefined,
+  }
+  const limited = !cpu.halted && state.status === '运行中' && cpu.executed - state.runStart >= RUN_LIMIT
+  const log = [...state.log, entry]
+  if (limited) log.push({ tag: '保护', message: `连续运行已达 ${RUN_LIMIT} 条，自动暂停。可单步检查或再次运行。` })
   return {
     ...state, cpu, changed, page, address,
-    status: cpu.halted ? '已停止' : state.status === '运行中' ? '运行中' : '已暂停',
-    log: [...state.log, entry],
+    changedFlags: flagNames.filter(name => before.flags[name] !== cpu.flags[name]),
+    status: cpu.halted ? '已停止' : limited ? '已暂停' : state.status,
+    log: log.slice(-LOG_LIMIT),
   }
 }
 
@@ -91,7 +111,7 @@ export function update(state: Session, action: Action): Session {
         ? { ...state, page: action.page } : state
     case 'pause':
       if (state.status !== '运行中') return state
-      return { ...state, status: '已暂停', log: [...state.log, { tag: '系统', message: '已暂停执行。' }] }
+      return { ...state, status: '已暂停', log: [...state.log, { tag: '系统', message: '已暂停执行。' }].slice(-LOG_LIMIT) }
     case 'tick':
       return state.status === '运行中' ? advance(state) : state
     case 'step':
@@ -100,6 +120,8 @@ export function update(state: Session, action: Action): Session {
       if (state.error) {
         return { ...state, status: '出错', log: [{ tag: '错误', message: state.error.message }] }
       }
-      return action.type === 'step' ? advance(state) : { ...state, status: '运行中' }
+      return action.type === 'step'
+        ? advance({ ...state, status: '已暂停' })
+        : { ...state, status: '运行中', runStart: state.cpu.executed }
   }
 }

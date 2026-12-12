@@ -33,11 +33,11 @@ export default function App() {
       <header className="topbar">
         <div className="wrap">
           <h1><img width="38" src={moon} alt="" />ASTRAL</h1>
-          <span className="version">V0.1</span>
+          <span className="version">V0.2</span>
           <span className="subtitle">迷你 CPU 模拟器</span>
           <div className="metrics">
             <span className="status" data-status={status} role="status">{status}</span>
-            <span className="counter">已执行 <b>{cpu.pc}</b> 条指令</span>
+            <span className="counter">已执行 <b>{cpu.executed}</b> 条指令</span>
           </div>
         </div>
       </header>
